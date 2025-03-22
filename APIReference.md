@@ -93,9 +93,9 @@ public static class LocalHotKey
     // 注册热键
     public static void Register(IInputElement target, KeyEventHandler keyevent, params Key[] keys);
     public static void Register(IInputElement target, HashSet<Key> keys, KeyEventHandler keyevent);
-    public static int Unregister(IInputElement target, params Key[] keys);
-
+    
     // 注销热键
+    public static int Unregister(IInputElement target, params Key[] keys);
     public static int Unregister(IInputElement target, HashSet<Key> keys);
     public static int Unregister(IInputElement target, ICollection<HashSet<Key>> keysgroup);
     public static int Unregister(IInputElement target);
