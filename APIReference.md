@@ -90,17 +90,21 @@ public static class GlobalHotKey
 ```csharp
 public static class LocalHotKey
 {
-    // 为UI元素注册热键
+    // 注册热键
     public static void Register(IInputElement target, KeyEventHandler keyevent, params Key[] keys);
     public static void Register(IInputElement target, HashSet<Key> keys, KeyEventHandler keyevent);
-    
-    // 为UI元素注销热键
     public static int Unregister(IInputElement target, params Key[] keys);
+
+    // 注销热键
     public static int Unregister(IInputElement target, HashSet<Key> keys);
+    public static int Unregister(IInputElement target, ICollection<HashSet<Key>> keysgroup);
     public static int Unregister(IInputElement target);
-    
-    // 主窗口快捷方法
+
+    // 主窗口可以简化参数传递
     public static void RegisterMainWindow(KeyEventHandler keyevent, params Key[] keys);
+    public static void RegisterMainWindow(HashSet<Key> keys, KeyEventHandler keyevent);
+    public static int UnregisterMainWindow(params Key[] keys);
+    public static int UnregisterMainWindow(HashSet<Key> keys);
     public static int UnregisterMainWindow();
 }
 ```
