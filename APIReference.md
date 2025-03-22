@@ -26,18 +26,61 @@ public static class GlobalHotKey
 
 #### 代码示例
 ```csharp
-// 注册 Alt+Shift+T 全局热键
-GlobalHotKey.Register(
-    VirtualModifiers.Alt | VirtualModifiers.Shift,
-    VirtualKeys.T,
-    (sender, e) => MessageBox.Show("Alt+Shift+T pressed!")
-);
+    public partial class MainWindow : Window
+    {
+        public MainWindow()
+        {
+            InitializeComponent();
+        }
 
-// 唤醒热键系统（通常在Window.Loaded事件中调用）
-GlobalHotKey.Awake();
+        protected override void OnSourceInitialized(EventArgs e)
+        {
+            base.OnSourceInitialized(e);
 
-// 注销热键
-GlobalHotKey.Unregister(VirtualModifiers.Alt | VirtualModifiers.Shift, VirtualKeys.T);
+            // 当主窗口句柄生成完毕，启用此方法以激活全局热键
+            GlobalHotKey.Awake();
+
+            // 注册
+            GlobalHotKey.Register(VirtualModifiers.Ctrl | VirtualModifiers.Alt, // 系统级 - Keys
+                                  VirtualKeys.F1,                               // 非系统级 - Key
+                                  [Test1, Test2]);                              // 事件
+
+            // 注销
+            GlobalHotKey.Unregister(VirtualModifiers.Ctrl | VirtualModifiers.Alt,
+                                    VirtualKeys.F1);
+        }
+
+        protected override void OnClosed(EventArgs e)
+        {
+            // 当主窗口关闭，释放全局热键相关资源
+            GlobalHotKey.Dispose();
+
+            base.OnClosed(e);
+        }
+
+        private void Test1(object? sender, HotKeyEventArgs e)
+        {
+            // 如果您在不可见模式下管理热键，则sender将始终为空
+            if (sender != null && sender is HotKeyBox hkb)
+            {
+                // 如果在可视模式下管理热键，则发送方可能是您的自定义用户控件
+            }
+
+            // 当然，您可以同时使用这两种模式，也可以使用不同的热键触发相同的事件
+        }
+
+        private void Test2(object? sender, HotKeyEventArgs e)
+        {
+            MessageBox.Show($"{e.Modifiers}");
+            // 系统级别按键的单一合并值
+
+            MessageBox.Show($"{e.GetModifierKeys().Count()}");
+            // 解算单一合并值,可以具体地访问多个系统级别按键
+
+            MessageBox.Show($"{e.GetVirtualKey()}");
+            // 非系统级别按键在全局热键的注册中,只能包含一个按键
+        }
+    }
 ```
 
 ---
@@ -64,17 +107,27 @@ public static class LocalHotKey
 
 #### 代码示例
 ```csharp
-// 为TextBox注册Ctrl+Enter热键
-var textBox = new TextBox();
-LocalHotKey.Register(
-    textBox,
-    (sender, e) => { if (e.Key == Key.Enter) textBox.Clear(); },
-    Key.LeftCtrl, Key.Enter
-);
+            // 通常建议提前定义好所有的哈希表，然后用哈希表来执行注册和注销操作，这是最佳实践
+            HashSet<Key> boxShow = [Key.LeftCtrl, Key.Enter];
+            HashSet<Key> windowClose = [Key.Escape];
 
-// 为主窗口注册Esc关闭功能
-LocalHotKey.RegisterMainWindow(
-    (sender, e) => { if (e.Key == Key.Escape) Application.Current.MainWindow.Close(); },
-    Key.Escape
-);
+            // 为TextBox注册Ctrl+Enter热键
+            var textBox = new TextBox();
+            LocalHotKey.Register(textBox, boxShow, (sender, e) =>
+            {
+                MessageBox.Show("Ctrl+Enter");
+            });
+
+            // 为主窗口注册Esc关闭功能
+            LocalHotKey.RegisterMainWindow(windowClose, (sender, e) =>
+            {
+                if (e.Key == Key.Escape) Application.Current.MainWindow.Close();
+            });
+
+            // 为主窗口注销Esc关闭功能
+            LocalHotKey.UnregisterMainWindow(windowClose);
+
+            // 如果使用这条重载，会先转换为HashSet<Key>，然后再执行注册操作
+            // 此处用集合表达式会发生API冲突，其他地方不会
+            LocalHotKey.UnregisterMainWindow(Key.Escape);
 ```
